@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Product</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>My Shop</h1>
+    <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+  </header>
+
+  <main>
+    <a href="index.html">Back to Products</a>
+    <div id="product-detail">
+      <p>Loading...</p>
+    </div>
+  </main>
+
+  <script>
+    function getCart() {
+      return JSON.parse(localStorage.getItem('cart') || '[]');
+    }
+
+    function saveCart(cart) {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function updateCartCount() {
+      document.getElementById('cart-count').textContent = getCart().length;
+    }
+
+    function toINR(usd) {
+      return 'Rs. ' + (usd * 100).toFixed(2);
+    }
+
+    function addToCart(product) {
+      var cart = getCart();
+      var exists = cart.find(function(item) { return item.id === product.id; });
+      if (exists) {
+        alert(product.title + ' is already in cart!');
+        return;
+      }
+      cart.push(product);
+      saveCart(cart);
+      updateCartCount();
+      alert(product.title + ' added to cart!');
+    }
+
+    async function loadProduct() {
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id');
+
+      var res = await fetch('https://dummyjson.com/products/' + id);
+      var product = await res.json();
+
+      document.getElementById('product-detail').innerHTML =
+        '<img src="' + product.thumbnail + '" alt="' + product.title + '" />' +
+        '<h2>' + product.title + '</h2>' +
+        '<p>Category: ' + product.category + '</p>' +
+        '<p>Price: ' + toINR(product.price) + '</p>' +
+        '<p>Stock: ' + product.stock + '</p>' +
+        '<p>' + product.description + '</p>' +
+        '<button onclick=\'addToCart(' + JSON.stringify(product) + ')\'>Add to Cart</button>';
+    }
+
+    updateCartCount();
+    loadProduct();
+  </script>
+
+</body>
+</html>
